@@ -5,6 +5,7 @@ Writes one line (at most 180 characters, at most 25 words) to /output/entry.txt.
 """
 
 import os
+import re
 
 LINE = (
     "ERR_SOCK_404: The dryer returned one sock and kept the other hostage, "
@@ -26,6 +27,10 @@ def main() -> None:
         "line must be exactly one sentence ending with a period"
     )
     assert LINE == LINE.strip(), "line must have no leading/trailing whitespace"
+    # The line must carry a realistic deadpan error code (ERR_ prefix + digits).
+    assert re.search(r"\bERR_[A-Z]+_\d+\b", LINE), (
+        "line must contain a realistic error code like ERR_SOCK_404"
+    )
 
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
